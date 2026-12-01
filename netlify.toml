@@ -1,0 +1,9 @@
+# Netlify: deploys on every push to the connected branch.
+# Set VITE_GOOGLE_MAPS_API_KEY (and optionally VITE_GOOGLE_MAP_ID) under
+# Site configuration -> Environment variables before the first deploy.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

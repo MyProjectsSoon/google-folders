@@ -1,0 +1,9 @@
+{
+  "skills": [
+    {
+      "name": "run-app",
+      "path": ".claude/skills/run-app/SKILL.md",
+      "description": "Start the dev server and open the app in the browser to check a change."
+    }
+  ]
+}
