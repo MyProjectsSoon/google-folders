@@ -40,8 +40,12 @@ function distanceM(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+export const MAP_NOT_READY = "The map hasn't loaded, so there's no area to search. Check the map, then try again.";
+
 export async function searchNearby(placesLib, map, types) {
   const center = map.getCenter();
+  // Without a center (the map failed or hasn't loaded) Google rejects the request with a raw error.
+  if (!center) throw new Error(MAP_NOT_READY);
   const bounds = map.getBounds();
   const radius = bounds ? Math.min(MAX_RADIUS_M, distanceM(center, bounds.getNorthEast())) : 3000;
   const { places } = await placesLib.Place.searchNearby({
@@ -55,10 +59,12 @@ export async function searchNearby(placesLib, map, types) {
 }
 
 export async function searchText(placesLib, map, query) {
+  // Text search still works without a map; it just isn't biased to the visible area.
+  const bias = map?.getBounds() ?? map?.getCenter();
   const { places } = await placesLib.Place.searchByText({
     textQuery: query,
     fields: FIELDS,
-    locationBias: map.getBounds() ?? map.getCenter(),
+    ...(bias ? { locationBias: bias } : {}),
     maxResultCount: 20,
   });
   return places.map(toPlace);

@@ -104,4 +104,38 @@ describe('FolderTree with the real store', () => {
     expect(hook.result.current[0].folders).toEqual({});
     expect(props.onDeleted).toHaveBeenCalled();
   });
+
+  it('dragging a subfolder shows a top-level drop zone that moves it to the top', () => {
+    const { hook, rerender } = setup();
+    let euId;
+    act(() => {
+      euId = hook.result.current[1].createFolder('Europe');
+      hook.result.current[1].createFolder('France', euId);
+    });
+    rerender();
+    expect(screen.queryByText(/Drop here to move to the top level/)).toBeNull();
+
+    const data = {};
+    const dataTransfer = { setData: (k, v) => (data[k] = v), getData: (k) => data[k] };
+    const franceRow = screen.getByText(/France/).closest('[draggable]');
+    fireEvent.dragStart(franceRow, { dataTransfer });
+    const zone = screen.getByText(/Drop here to move to the top level/);
+    fireEvent.dragOver(zone, { dataTransfer });
+    act(() => fireEvent.drop(zone, { dataTransfer }));
+    rerender();
+
+    const france = Object.values(hook.result.current[0].folders).find((f) => f.name === 'France');
+    expect(france.parentId).toBeNull();
+    expect(screen.queryByText(/Drop here to move to the top level/)).toBeNull();
+  });
+
+  it('does not offer the top-level zone when dragging a folder that is already top level', () => {
+    const { hook, rerender } = setup();
+    act(() => {
+      hook.result.current[1].createFolder('Europe');
+    });
+    rerender();
+    fireEvent.dragStart(screen.getByText(/Europe/).closest('[draggable]'), { dataTransfer: { setData() {} } });
+    expect(screen.queryByText(/Drop here to move to the top level/)).toBeNull();
+  });
 });

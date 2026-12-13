@@ -128,7 +128,11 @@ input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color:
 .tree-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 6px; font-weight: 600; }
 .folder-tree ul { list-style: none; margin: 0; padding: 0; }
 .tree { min-height: 40px; border-radius: 8px; }
-.tree.drop { outline: 2px dashed var(--accent); }
+.root-drop {
+  margin: 6px 4px; padding: 12px 8px; border: 2px dashed var(--line); border-radius: 8px;
+  color: var(--muted); font-size: 12px; text-align: center;
+}
+.root-drop.drop { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .folder-row {
   display: flex;
   align-items: center;
