@@ -4,7 +4,7 @@ A single-page React app that uses the Google map to find places (restaurants, mu
 
 ## Commands
 - `npm install`
-- `npm run dev`: dev server on http://localhost:5173 (also in `.claude/launch.json` as `atlas-folders`)
+- `npm run dev`: dev server on http://localhost:5181 (also in `.claude/launch.json` as `atlas-folders`). The port is fixed (`strictPort`) because other local projects use 5173, and the API key's website restriction depends on it.
 - `npm test`: Vitest unit and component tests (no Google key needed)
 - `npm run build`: production build to `dist/`
 
