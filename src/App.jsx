@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { APIProvider, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useStore } from './store/useStore.js';
-import { searchNearby, searchText, fetchPlace } from './google/places.js';
+import { searchNearby, searchText, fetchPlace, MAP_NOT_READY } from './google/places.js';
 import MapView from './components/MapView.jsx';
 import SearchBar from './components/SearchBar.jsx';
 import CategoryChips from './components/CategoryChips.jsx';
@@ -55,8 +55,11 @@ function Main() {
   const [previewRoute, setPreviewRoute] = useState(null);
   const [fitKey, setFitKey] = useState(0);
 
-  async function runSearch(fn) {
-    if (!map || !placesLib) return;
+  async function runSearch(fn, needsMap = true) {
+    if (!placesLib || (needsMap && !map)) {
+      setError(MAP_NOT_READY);
+      return;
+    }
     setSearching(true);
     setError(null);
     setTab('explore');
@@ -75,7 +78,7 @@ function Main() {
 
   const onSearch = (query) => {
     setCategory(null);
-    runSearch(() => searchText(placesLib, map, query));
+    runSearch(() => searchText(placesLib, map, query), false);
   };
   const onCategory = (cat) => {
     setCategory(cat.key);

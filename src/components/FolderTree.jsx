@@ -34,6 +34,7 @@ export default function FolderTree({ folders, selectedId, onSelect, actions, onM
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [editing, setEditing] = useState(null); // { mode: 'new', parentId } | { mode: 'rename', id }
   const [dropTarget, setDropTarget] = useState(undefined);
+  const [draggingId, setDraggingId] = useState(null);
 
   const toggle = (id) =>
     setCollapsed((s) => {
@@ -70,6 +71,7 @@ export default function FolderTree({ folders, selectedId, onSelect, actions, onM
       const id = e.dataTransfer.getData('text/folder-id');
       if (id && id !== targetId) actions.moveFolder(id, targetId);
       setDropTarget(undefined);
+      setDraggingId(null);
     },
   });
 
@@ -95,7 +97,14 @@ export default function FolderTree({ folders, selectedId, onSelect, actions, onM
             className={`folder-row${f.id === selectedId ? ' on' : ''}${dropTarget === f.id ? ' drop' : ''}`}
             style={{ paddingLeft: depth * 16 + 4 }}
             draggable
-            onDragStart={(e) => e.dataTransfer.setData('text/folder-id', f.id)}
+            onDragStart={(e) => {
+              e.dataTransfer.setData('text/folder-id', f.id);
+              setDraggingId(f.id);
+            }}
+            onDragEnd={() => {
+              setDraggingId(null);
+              setDropTarget(undefined);
+            }}
             {...dropProps(f.id)}
             onClick={() => onSelect(f.id)}
           >
@@ -150,7 +159,7 @@ export default function FolderTree({ folders, selectedId, onSelect, actions, onM
           + New folder
         </button>
       </div>
-      <ul className={dropTarget === null ? 'tree drop' : 'tree'} {...dropProps(null)}>
+      <ul className="tree" {...dropProps(null)}>
         {editing?.mode === 'new' && editing.parentId === null && (
           <li style={{ paddingLeft: 24 }}>
             <NameInput onDone={(name) => create(name, null)} onCancel={() => setEditing(null)} />
@@ -161,7 +170,15 @@ export default function FolderTree({ folders, selectedId, onSelect, actions, onM
           <li className="empty">No folders yet. Create one, or save a place and make one there.</li>
         )}
       </ul>
-      {roots.length > 0 && <p className="hint">Tip: drag a folder onto another to nest it, or onto empty space to make it top-level.</p>}
+      {/* The rows fill the tree completely, so dragging gets its own visible "top level" target. */}
+      {draggingId && folders[draggingId]?.parentId != null && (
+        <div className={dropTarget === null ? 'root-drop drop' : 'root-drop'} {...dropProps(null)}>
+          Drop here to move to the top level
+        </div>
+      )}
+      {roots.length > 0 && !draggingId && (
+        <p className="hint">Tip: drag a folder onto another to nest it, or onto the area that appears below to make it top-level.</p>
+      )}
     </div>
   );
 }

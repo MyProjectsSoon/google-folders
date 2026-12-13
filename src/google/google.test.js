@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { directionsUrl } from './mapsLink.js';
 import { computeRoute } from './routes.js';
-import { toPlace, searchNearby, CATEGORIES } from './places.js';
+import { toPlace, searchNearby, searchText, CATEGORIES, MAP_NOT_READY } from './places.js';
 
 const louvre = { id: 'L1', name: 'Louvre' };
 const eiffel = { id: 'E1', name: 'Eiffel Tower' };
@@ -70,5 +70,20 @@ describe('places', () => {
     const req = searchNearbyMock.mock.calls[0][0];
     expect(req.locationRestriction.radius).toBe(50000);
     expect(req.includedTypes).toEqual(['museum']);
+  });
+
+  it('refuses a nearby search with a clear message when the map has no center', async () => {
+    const searchNearbyMock = vi.fn();
+    const placesLib = { Place: { searchNearby: searchNearbyMock }, SearchNearbyRankPreference: { POPULARITY: 'POP' } };
+    const map = { getCenter: () => undefined, getBounds: () => undefined };
+
+    await expect(searchNearby(placesLib, map, ['museum'])).rejects.toThrow(MAP_NOT_READY);
+    expect(searchNearbyMock).not.toHaveBeenCalled();
+  });
+
+  it('text search works without a map, just without a location bias', async () => {
+    const searchByText = vi.fn().mockResolvedValue({ places: [] });
+    await searchText({ Place: { searchByText } }, undefined, 'Louvre');
+    expect(searchByText.mock.calls[0][0]).not.toHaveProperty('locationBias');
   });
 });

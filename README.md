@@ -17,7 +17,7 @@ cp .env.example .env   # then fill in your key (see below)
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5181.
 
 ## Getting a Google Maps API key
 
@@ -27,7 +27,7 @@ Open http://localhost:5173.
    - **Places API (New)**
    - **Routes API**
 3. Under **APIs & Services → Credentials**, choose **Create credentials → API key**. Then restrict the key:
-   - Application restrictions: **Websites**, with `http://localhost:5173/*`
+   - Application restrictions: **Websites**, with `http://localhost:5181/*`
    - API restrictions: the three APIs above
 4. Put the key in `.env` as `VITE_GOOGLE_MAPS_API_KEY=...` and restart `npm run dev`.
 5. Optional: under **Google Maps Platform → Map management**, create a Map ID (JavaScript, Vector) and set `VITE_GOOGLE_MAP_ID`. Without one, the app uses Google's `DEMO_MAP_ID`, which is fine for testing.
